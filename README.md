@@ -56,21 +56,6 @@ g++ main.cpp -o grid_game
 
 **Note:** The game uses `system("cls")` and `system("pause")`, which are intended for Windows command-line environments.
 
-##  Sample Grid
-
-```text
-. . . . . . . . . .
-. . . . . . . . . .
-. . @ . . . . . . .
-. . . . . . . . . .
-. . . . . . . . . .
-. . . . . . . . . .
-. . . . . . . . . .
-. . . . . . . . . .
-. . . . . . . . . .
-. . . . . . . . . G
-```
-
 ##  Learning Outcomes
 
 - Understanding and implementing 2D vectors in C++.
