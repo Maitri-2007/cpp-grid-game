@@ -2,13 +2,56 @@
 #include <iostream>
 #include <vector>
 #include <cstdlib>
+#include <ctime>
 using namespace std;
 
 const int SIZE = 10;
 
-void draw(vector<vector<char>>& grid, int moves)
+class Player
+{
+public:
+    int x, y;
+
+    Player()
+    {
+        x = 2;
+        y = 2;
+    }
+
+    void move(int dx, int dy)
+    {
+        int newX = x + dx;
+        int newY = y + dy;
+
+        if (newX >= 0 && newX < SIZE && newY >= 0 && newY < SIZE)
+        {
+            x = newX;
+            y = newY;
+        }
+    }
+};
+
+struct Obstacle
+{
+    int x, y;
+    char symbol = '#';
+};
+
+void draw(const Player& p, const vector<Obstacle>& obstacles,int goalX, int goalY, int moves, int lives)
 {
     system("cls");
+
+    vector<vector<char>> grid( SIZE, vector<char>(SIZE, '.')
+    );
+
+    grid[goalY][goalX] = 'G';
+
+    for (int i = 0; i < obstacles.size(); i++)
+    {
+        grid[obstacles[i].y][obstacles[i].x] = obstacles[i].symbol;
+    }
+
+    grid[p.y][p.x] = '@';
 
     for (int y = 0; y < SIZE; y++)
     {
@@ -18,84 +61,143 @@ void draw(vector<vector<char>>& grid, int moves)
         }
         cout << endl;
     }
-    cout << endl;
-    
-    cout << "Bring @ to Goal (G) to win!" << endl;
-    cout << "\nMoves: " << moves << endl;
 
-    cout << "\nControls:";
-    cout << "\nW = UP";
-    cout << "\nS = DOWN";
-    cout << "\nA = LEFT";
-    cout << "\nD = RIGHT";
-    cout << "\nQ = QUIT\n";
+    cout << "Moves: " << moves << endl;
+    cout << "Lives: " << lives << endl;
 }
 
 int main()
 {
-    vector<vector<char>> grid(SIZE, vector<char>(SIZE, '.'));
+    srand(time(0));
 
-    int x = 2;
-    int y = 2;
+    Player p;
 
-    int goalX = 9;
-    int goalY = 9;
-
+    int goalX = 9, goalY = 9;
     int moves = 0;
-    char input;
+    int lives = 3;
 
-    grid[goalY][goalX] = 'G';
-    grid[y][x] = '@';
+    vector<Obstacle> obstacles;
+
+    int count = 5 + rand() % 4;
+
+    while (obstacles.size() < count)
+    {
+        Obstacle o;
+
+        o.x = rand() % SIZE;
+        o.y = rand() % SIZE;
+
+        bool taken = false;
+
+        if ((o.x == p.x && o.y == p.y) || (o.x == goalX && o.y == goalY))
+        {
+            taken = true;
+        }
+
+        for (int i = 0; i < obstacles.size(); i++)
+        {
+            if (o.x == obstacles[i].x && o.y == obstacles[i].y)
+            {
+                taken = true;
+                break;
+            }
+        }
+
+        if (!taken)
+        {
+            obstacles.push_back(o);
+        }
+    }
+
+    char key;
 
     while (true)
     {
-        draw(grid, moves);
+        draw(p, obstacles, goalX, goalY, moves, lives);
 
-        if (x == goalX && y == goalY)
+        cout << "\nW = Up | S = Down";
+        cout << "\nA = Left | D = Right";
+        cout << "\nQ = Quit";
+        cout << "\nEnter your move: ";
+
+        cin >> key;
+
+        int newX = p.x;
+        int newY = p.y;
+
+        if (key == 'w' || key == 'W')
         {
-            cout << "\nCongratulations! You won!" << endl;
+            newY--;
+        }
+        else if (key == 's' || key == 'S')
+        {
+            newY++;
+        }
+        else if (key == 'a' || key == 'A')
+        {
+            newX--;
+        }
+        else if (key == 'd' || key == 'D')
+        {
+            newX++;
+        }
+        else if (key == 'q' || key == 'Q')
+        {
+            cout << "Game exited!";
             break;
         }
-
-        cout << "\nEnter direction: ";
-        cin >> input;
-
-        int newX = x;
-        int newY = y;
-
-        if (input == 'q' || input == 'Q')
-            break;
-
-        if (input == 'w' || input == 'W')
-            newY--;
-
-        else if (input == 's' || input == 'S')
-            newY++;
-
-        else if (input == 'a' || input == 'A')
-            newX--;
-
-        else if (input == 'd' || input == 'D')
-            newX++;
-
         else
+        {
+            cout << "Invalid key!\n";
             continue;
+        }
 
         if (newX >= 0 && newX < SIZE && newY >= 0 && newY < SIZE)
         {
-            grid[y][x] = '.';
+            bool collision = false;
 
-            x = newX;
-            y = newY;
+            for (int i = 0; i < obstacles.size(); i++)
+            {
+                if (newX == obstacles[i].x && newY == obstacles[i].y)
+                {
+                    collision = true;
+                    break;
+                }
+            }
 
-            moves++;
+            if (collision)
+            {
+                lives--;
 
-            grid[y][x] = '@';
+                cout << "\nYou hit an obstacle!\n";
+                cout << "Lives remaining: " << lives << endl;
+
+                if (lives == 0)
+                {
+                    cout << "\nGAME OVER! You lost all your lives.\n";
+                    break;
+                }
+            }
+            else
+            {
+                p.move(newX - p.x, newY - p.y);
+
+                moves++;
+
+                if (p.x == goalX && p.y == goalY)
+                {
+                    draw(p, obstacles, goalX, goalY, moves, lives);
+
+                    cout << "\nCongratulations! You won!\n";
+                    cout << "Total moves: " << moves << endl;
+
+                    break;
+                }
+            }
         }
         else
         {
-            cout << "\nYou cannot move outside the grid!";
-            system("pause");
+            cout << "You cannot move outside the grid!\n";
         }
     }
 
